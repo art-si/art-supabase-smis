@@ -1677,10 +1677,16 @@
 
       &__content {
         grid-template-columns: minmax(0, 1fr);
+
+        &.is-tree {
+          grid-template-rows: auto minmax(0, 1fr);
+        }
       }
 
       &__category-panel {
-        display: none;
+        max-height: min(16rem, 36dvh);
+        border-right: 0;
+        border-bottom: 1px solid var(--el-border-color-lighter);
       }
 
       &__results {

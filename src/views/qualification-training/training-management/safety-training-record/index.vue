@@ -384,6 +384,8 @@
       formatter: (value) => trainingRecordStatusLabel(value as SmisSafetyTrainingRecord['status'])
     }
   ]
+  const fetchRecordPage = (params: SmisSafetyTrainingRecordSearchParams) =>
+    fetchSafetyTrainingRecordList(params, { showErrorMessage: false })
   const headerActions = computed<ArtTableQueryHeaderAction[]>(() => [
     {
       permission: 'SmisSafetyTrainingRecord:Add',
@@ -424,16 +426,13 @@
         data: await loadAllDocumentPages<
           SmisSafetyTrainingRecord,
           SmisSafetyTrainingRecordSearchParams
-        >(fetchSafetyTrainingRecordList, { ...searchQuery.value })
+        >(fetchRecordPage, { ...searchQuery.value })
       })
     }
   ])
   const fetchTableData = async (params: TableParams, options?: TableRequestOptions) => {
     const { from, to } = buildSupabasePageRange({ current: params.current, size: params.size })
-    const result = await fetchSafetyTrainingRecordList(
-      { ...params, from, to },
-      { showErrorMessage: false }
-    )
+    const result = await fetchRecordPage({ ...params, from, to })
     if (options?.signal?.aborted) return result
     if (result.error) {
       throw new Error('培训记录加载失败，请重新加载', { cause: result.error })

@@ -424,6 +424,8 @@
     { key: 'trainingHours', title: '培训学时' },
     { key: 'status', title: '计划状态' }
   ]
+  const fetchPlanPage = (params: SmisSafetyTrainingPlanSearchParams) =>
+    fetchSafetyTrainingPlanList(params, { showErrorMessage: false })
   const headerActions = computed<ArtTableQueryHeaderAction[]>(() => [
     {
       permission: 'SmisSafetyTrainingPlan:Add',
@@ -464,16 +466,13 @@
         data: await loadAllDocumentPages<
           SmisSafetyTrainingPlan,
           SmisSafetyTrainingPlanSearchParams
-        >(fetchSafetyTrainingPlanList, { ...searchQuery.value })
+        >(fetchPlanPage, { ...searchQuery.value })
       })
     }
   ])
   const fetchTableData = async (params: TableParams, options?: TableRequestOptions) => {
     const { from, to } = buildSupabasePageRange({ current: params.current, size: params.size })
-    const result = await fetchSafetyTrainingPlanList(
-      { ...params, from, to },
-      { showErrorMessage: false }
-    )
+    const result = await fetchPlanPage({ ...params, from, to })
     if (options?.signal?.aborted) return result
     if (result.error) {
       throw new Error('培训计划加载失败，请重新加载', { cause: result.error })

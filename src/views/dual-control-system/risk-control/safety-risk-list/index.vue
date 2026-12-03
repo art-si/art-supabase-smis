@@ -66,6 +66,7 @@
 
   import { useUserStore } from '@/store/modules/user'
   import { useDictionaryOptions } from '@/hooks/core/useDictionaryOptions'
+  import { useRiskControlLevels } from '../../shared/use-risk-control-levels'
   import ArtPermissionGuard from '@/components/core/feedback/art-permission-guard/index.vue'
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import ArtDictDisplay from '@/components/core/base/art-dict-display/index.vue'
@@ -78,7 +79,6 @@
     deleteSafetyRisks,
     fetchSafetyRiskList,
     fetchSafetyRiskOptions,
-    type SmisRiskControlLevel,
     type SmisSafetyRiskOptions,
     type SmisSafetyRiskOverview,
     type SmisSafetyRiskRecord,
@@ -115,10 +115,7 @@
     major: 0,
     controlled: 0
   })
-  const controlLevelOptions = useDictionaryOptions<SmisRiskControlLevel>('smisRiskControlLevel')
-  const controlLevelLabel = computed(
-    () => new Map(controlLevelOptions.map((item) => [item.value, item.label]))
-  )
+  const { controlLevelOptions, controlLevelLabel, loadControlLevelLabels } = useRiskControlLevels()
   const accidentTypeOptions = computed(() =>
     (getDictMap.value.smisAccidentCategory ?? []).map(toDictionaryOption)
   )
@@ -361,9 +358,7 @@
       label: '管控层级',
       minWidth: 180,
       formatter: (row) =>
-        row.controlLevels.length
-          ? row.controlLevels.map((item) => controlLevelLabel.value.get(item) || item).join('、')
-          : '未管控'
+        row.controlLevels.length ? row.controlLevels.map(controlLevelLabel).join('、') : '未管控'
     },
     {
       prop: 'responsibleNames',
@@ -441,24 +436,24 @@
       exportFilename: '安全风险清单',
       exportSheetName: '风险底账',
       exportColumns: excelColumns,
-      exportApi: async () => ({
-        data: (
-          await loadAllDocumentPages(fetchSafetyRiskList, {
-            ...searchQuery.value,
-            identifiedFrom: searchQuery.value.identifiedRange?.[0],
-            identifiedTo: searchQuery.value.identifiedRange?.[1]
-              ? `${searchQuery.value.identifiedRange[1]}T23:59:59`
-              : undefined
-          })
-        ).map((row) => ({
-          ...row,
-          accidentTypes: row.accidentTypes.join('、'),
-          controlLevels: row.controlLevels
-            .map((item) => controlLevelLabel.value.get(item) || item)
-            .join('、'),
-          identifiedAt: dayjs(row.identifiedAt).format('YYYY-MM-DD HH:mm')
-        }))
-      })
+      exportApi: async () => {
+        const rows = await loadAllDocumentPages(fetchSafetyRiskList, {
+          ...searchQuery.value,
+          identifiedFrom: searchQuery.value.identifiedRange?.[0],
+          identifiedTo: searchQuery.value.identifiedRange?.[1]
+            ? `${searchQuery.value.identifiedRange[1]}T23:59:59`
+            : undefined
+        })
+        await loadControlLevelLabels(rows.flatMap((row) => row.controlLevels))
+        return {
+          data: rows.map((row) => ({
+            ...row,
+            accidentTypes: row.accidentTypes.join('、'),
+            controlLevels: row.controlLevels.map(controlLevelLabel).join('、'),
+            identifiedAt: dayjs(row.identifiedAt).format('YYYY-MM-DD HH:mm')
+          }))
+        }
+      }
     },
     {
       permission: 'SmisDualControlSafetyRiskList:Delete',

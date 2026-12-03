@@ -1,0 +1,1 @@
+import{M as e,P as t,R as n,j as r}from"./hasIn-DoVtzWoQ.js";function i(i,a,o){if(!n(o))return!1;var s=typeof a;return(s==`number`?r(o)&&t(a,o.length):s==`string`&&a in o)?e(o[a],i):!1}export{i as t};

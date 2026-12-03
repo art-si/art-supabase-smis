@@ -99,7 +99,7 @@
   import { buildSupabasePageRange } from '@/utils/supabase/pagination'
   import { loadAllDocumentPages } from '@/utils/business/document-detail-list'
   import { useUserStore } from '@/store/modules/user'
-  import { useDictionaryOptions } from '@/hooks/core/useDictionaryOptions'
+  import { useRiskControlLevels } from '../../shared/use-risk-control-levels'
   import ArtPermissionGuard from '@/components/core/feedback/art-permission-guard/index.vue'
   import ArtDictDisplay from '@/components/core/base/art-dict-display/index.vue'
   import ArtSvgIcon from '@/components/core/base/art-svg-icon/index.vue'
@@ -109,7 +109,6 @@
   } from '@/components/business/business-workspace-header/index.vue'
   import {
     fetchSafetyRiskList,
-    type SmisRiskControlLevel,
     type SmisSafetyRiskOverview,
     type SmisSafetyRiskRecord,
     type SmisSafetyRiskSearchParams
@@ -133,9 +132,7 @@
     major: 0,
     controlled: 0
   })
-  const controlLevelOptions = useDictionaryOptions<SmisRiskControlLevel>('smisRiskControlLevel')
-  const controlLevelLabel = (value: SmisRiskControlLevel): string =>
-    controlLevelOptions.find((item) => item.value === value)?.label || value
+  const { controlLevelOptions, controlLevelLabel, loadControlLevelLabels } = useRiskControlLevels()
   const evaluationRate = computed(() =>
     overview.total ? Math.round((overview.evaluated / overview.total) * 100) : 0
   )
@@ -359,16 +356,18 @@
       exportFilename: '风险清单汇总',
       exportSheetName: '风险汇总',
       exportColumns: excelColumns,
-      exportApi: async () => ({
-        data: (await loadAllDocumentPages(fetchSafetyRiskList, { ...searchQuery.value })).map(
-          (row) => ({
+      exportApi: async () => {
+        const rows = await loadAllDocumentPages(fetchSafetyRiskList, { ...searchQuery.value })
+        await loadControlLevelLabels(rows.flatMap((row) => row.controlLevels))
+        return {
+          data: rows.map((row) => ({
             ...row,
             accidentTypes: row.accidentTypes.join('、'),
-            controlLevels: row.controlLevels.map((item) => controlLevelLabel(item)).join('、'),
+            controlLevels: row.controlLevels.map(controlLevelLabel).join('、'),
             identifiedAt: dayjs(row.identifiedAt).format('YYYY-MM-DD HH:mm')
-          })
-        )
-      })
+          }))
+        }
+      }
     }
   ])
   onMounted(async () => {

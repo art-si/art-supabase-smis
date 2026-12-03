@@ -1,0 +1,1 @@
+import{H as e,S as t,p as n}from"./runtime-core.esm-bundler-CH2eZJdj.js";import{t as r}from"./qualification-catalog-page-Cno4M_4J.js";var i=t({name:`SmisPermittedOperationItem`,__name:`index`,setup(t){return(t,i)=>(e(),n(r,{"catalog-type":`permitted_operation_item`}))}});export{i as default};

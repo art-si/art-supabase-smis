@@ -60,6 +60,7 @@
 
   import type { TableRequestOptions } from '@/hooks/core/useTable'
   import { useDictionaryOptions } from '@/hooks/core/useDictionaryOptions'
+  import { useRiskControlLevels } from '../../shared/use-risk-control-levels'
   import dayjs from 'dayjs'
   import { ElMessage, ElTag } from 'element-plus'
   import { fetchEmployeeSelectorList } from '@/api/integration/employees'
@@ -133,9 +134,7 @@
     active: 0,
     major: 0
   })
-  const controlLevelOptions = useDictionaryOptions<SmisRiskControlLevel>('smisRiskControlLevel')
-  const controlLevelLabel = (value: SmisRiskControlLevel): string =>
-    controlLevelOptions.find((item) => item.value === value)?.label || value
+  const { controlLevelOptions, controlLevelLabel, loadControlLevelLabels } = useRiskControlLevels()
   const riskTypeOptions = computed(() =>
     (getDictMap.value.smisRiskPointType ?? []).map(toDictionaryOption)
   )
@@ -488,9 +487,13 @@
       exportFilename: '风险分级管控',
       exportSheetName: '分级管控',
       exportColumns: excelColumns,
-      exportApi: async () => ({
-        data: (await loadAllDocumentPages(fetchRiskControlPointList, { ...searchQuery.value })).map(
-          (row) => ({
+      exportApi: async () => {
+        const rows = await loadAllDocumentPages(fetchRiskControlPointList, { ...searchQuery.value })
+        await loadControlLevelLabels(
+          rows.flatMap((row) => row.assignments.map((item) => item.controlLevel))
+        )
+        return {
+          data: rows.map((row) => ({
             ...row,
             accidentTypes: row.accidentTypes.join('、'),
             controlLevels: row.assignments
@@ -507,9 +510,9 @@
             status:
               statusOptions.find((item) => item.value === row.controlStatus)?.label ||
               row.controlStatus
-          })
-        )
-      })
+          }))
+        }
+      }
     },
     {
       permission: 'SmisDualControlRiskClassificationControl:Delete',

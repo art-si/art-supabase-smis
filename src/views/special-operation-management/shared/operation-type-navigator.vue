@@ -1,7 +1,7 @@
 <template>
   <ArtSectionCard
     class="operation-type-navigator"
-    :class="{ 'has-state': loading || error || !data.length }"
+    :class="{ 'has-state': !showTypeFilter }"
     title="作业类型"
     subtitle="选择类型后同步筛选右侧配置"
     :loading="loading"
@@ -21,7 +21,7 @@
       />
     </template>
 
-    <template #toolbar>
+    <template v-if="showTypeFilter" #toolbar>
       <div class="operation-type-navigator__content">
         <ElInput v-model="keyword" clearable placeholder="搜索作业类型" aria-label="搜索作业类型">
           <template #prefix><ArtSvgIcon icon="ri:search-line" /></template>
@@ -99,6 +99,7 @@
   }>()
 
   const keyword = ref('')
+  const showTypeFilter = computed(() => !props.loading && !props.error && props.data.length > 0)
   const filteredData = computed(() => {
     const query = keyword.value.trim().toLocaleLowerCase('zh-CN')
     if (!query) return props.data
