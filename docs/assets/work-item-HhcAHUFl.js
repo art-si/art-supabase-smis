@@ -1,1 +1,0 @@
-import{H as e,S as t,p as n}from"./runtime-core.esm-bundler-CH2eZJdj.js";import{t as r}from"./qualification-catalog-page-B1kGYBY0.js";var i=t({name:`SmisWorkItem`,__name:`index`,setup(t){return(t,i)=>(e(),n(r,{"catalog-type":`work_item`}))}});export{i as default};

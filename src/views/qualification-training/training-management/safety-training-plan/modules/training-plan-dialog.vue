@@ -42,6 +42,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { toDictionaryOption } from '@/utils/form/option'
   import { normalizeNullableText } from '@/utils/form/normalize'
   import dayjs from 'dayjs'
@@ -422,14 +423,14 @@
 
   const handleSave = async (publish: boolean): Promise<void> => {
     if (submitting.value) return
+    submitting.value = true
     try {
-      await formRef.value?.validate()
+      if (!(await validateArtFormForSubmit(formRef.value))) return
       if (dayjs(form.value.plannedEndAt).isBefore(dayjs(form.value.plannedStartAt))) {
         await formRef.value?.focusField('plannedEndAt')
         ElMessage.warning('计划结束时间不能早于开始时间')
         return
       }
-      submitting.value = true
       const type = form.value.id ? 'edit' : 'add'
       await saveSafetyTrainingPlan(buildPayload(), publish)
       emit('success', type)

@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { computed, nextTick, ref, shallowRef } from 'vue'
   import type { FormRules } from 'element-plus'
   import ArtForm, { type FormItem } from '@/components/core/forms/art-form/index.vue'
@@ -94,9 +95,9 @@
 
   const handleSubmit = async (): Promise<void> => {
     if (!row.value || submitting.value) return
+    submitting.value = true
     try {
-      await formRef.value?.validate()
-      submitting.value = true
+      if (!(await validateArtFormForSubmit(formRef.value))) return
       if (mode.value === 'transfer')
         await transferRiskInspectionTask(
           row.value.id,

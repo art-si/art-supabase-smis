@@ -46,6 +46,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { toDictionaryOption } from '@/utils/form/option'
   import type { FormRules } from 'element-plus'
   import type { EmployeeIntegrationItem } from '@/api/integration/employees'
@@ -322,9 +323,9 @@
       : []
   const handleSave = async (submit: boolean): Promise<void> => {
     if (submitting.value) return
+    submitting.value = true
     try {
-      await formRef.value?.validate()
-      submitting.value = true
+      if (!(await validateArtFormForSubmit(formRef.value))) return
       await saveHazardSource(
         {
           ...toRaw(form.value),

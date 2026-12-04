@@ -1,0 +1,1 @@
+import{U as e}from"./dist-whNAUW_C.js";var t=t=>e(t);export{t};

@@ -42,6 +42,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { computed, onDeactivated, ref, shallowRef } from 'vue'
   import { storeToRefs } from 'pinia'
   import ArtForm, { type FormItem } from '@/components/core/forms/art-form/index.vue'
@@ -286,9 +287,9 @@
 
   const handleSubmit = async (): Promise<void> => {
     if (submitting.value) return
+    submitting.value = true
     try {
-      await formRef.value?.validate()
-      submitting.value = true
+      if (!(await validateArtFormForSubmit(formRef.value))) return
       await saveRiskPoint({
         id: row.value?.id,
         pointName: form.value.pointName.trim(),

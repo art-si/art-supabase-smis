@@ -131,6 +131,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { toDictionaryOption } from '@/utils/form/option'
 
   import { getFriendlySupabaseErrorMessage } from '@/utils/supabase'
@@ -352,9 +353,9 @@
   }
   const submit = async (): Promise<void> => {
     if (state.submitting) return
+    state.submitting = true
     try {
-      await formRef.value?.validate()
-      state.submitting = true
+      if (!(await validateArtFormForSubmit(formRef.value))) return
       const response = await submitHazardSourceReport('quick_report', {
         ...toRaw(form.model),
         description: form.model.description.trim(),

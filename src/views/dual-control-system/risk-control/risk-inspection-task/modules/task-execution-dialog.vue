@@ -53,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { useDictionaryOptions } from '@/hooks/core/useDictionaryOptions'
   import { createDateTimeFormatter } from '@/utils/ui/format'
 
@@ -276,17 +277,15 @@
   }
   const handleSubmit = async (complete: boolean): Promise<void> => {
     if (!detail.value || submitting.value) return
-    completeMode.value = complete
-    await nextTick()
-    try {
-      await formRef.value?.validate()
-    } catch {
-      await nextTick()
-      focusFirstInvalidFormField(contentRef)
-      return
-    }
     submitting.value = true
     try {
+      completeMode.value = complete
+      await nextTick()
+      if (!(await validateArtFormForSubmit(formRef.value))) {
+        await nextTick()
+        focusFirstInvalidFormField(contentRef)
+        return
+      }
       await saveRiskInspectionExecution({
         id: detail.value.id,
         actualExecutorEmployeeId: form.value.actualExecutorEmployeeId!,

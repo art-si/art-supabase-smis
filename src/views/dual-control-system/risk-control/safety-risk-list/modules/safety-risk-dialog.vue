@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { toDictionaryOption } from '@/utils/form/option'
   import { computed, onDeactivated, ref, shallowRef, unref } from 'vue'
   import { storeToRefs } from 'pinia'
@@ -194,9 +195,9 @@
 
   const handleSubmit = async (): Promise<void> => {
     if (submitting.value) return
+    submitting.value = true
     try {
-      await formRef.value?.validate()
-      submitting.value = true
+      if (!(await validateArtFormForSubmit(formRef.value))) return
       await saveSafetyRisk({
         ...form.value,
         id: row.value?.id,

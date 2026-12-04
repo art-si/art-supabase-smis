@@ -62,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { h } from 'vue'
   import { toDictionaryOption } from '@/utils/form/option'
   import type { FormRules } from 'element-plus'
@@ -413,9 +414,9 @@
       : []
   const handleSave = async (submit: boolean) => {
     if (submitting.value) return
+    submitting.value = true
     try {
-      await formRef.value?.validate()
-      submitting.value = true
+      if (!(await validateArtFormForSubmit(formRef.value))) return
       await saveEmergencyDrillPlan(
         {
           ...toRaw(form.value),

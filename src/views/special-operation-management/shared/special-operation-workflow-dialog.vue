@@ -30,6 +30,7 @@
 </template>
 
 <script setup lang="ts">
+  import { validateArtFormForSubmit } from '@/utils/form/validate-art-form'
   import { computed, nextTick, ref, shallowRef } from 'vue'
   import type { FormRules } from 'element-plus'
   import ArtDialog from '@/components/core/dialogs/art-dialog/index.vue'
@@ -118,15 +119,12 @@
   ])
 
   const submit = async (): Promise<void> => {
-    if (!current.value) return
-    try {
-      await formRef.value?.validate()
-    } catch {
-      return
-    }
+    const opened = current.value
+    if (!opened || submitting.value) return
     submitting.value = true
     try {
-      await transitionSpecialOperationPermit(current.value.row.id, action.value, {
+      if (!(await validateArtFormForSubmit(formRef.value)) || current.value !== opened) return
+      await transitionSpecialOperationPermit(opened.row.id, action.value, {
         result: ['start', 'accept'].includes(action.value) ? form.value.result : null,
         description: form.value.description,
         tenantId: current.value.row.tenantId
